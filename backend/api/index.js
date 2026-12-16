@@ -1,1 +1,1 @@
-export { default } from "../src/index.js";
+export { app as default } from "../src/index.js";
