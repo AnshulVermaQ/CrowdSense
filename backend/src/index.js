@@ -41,22 +41,26 @@ const io = new Server(server, { cors: { origin, methods: ["GET", "POST"] } });
 const allowedOrigins = [
   "http://localhost:8080",
   "http://localhost:5173",
-  "https://crowd-sense-ffcgzz8bq-anshul-vermas-projects-5094b606.vercel.app",
+  ...origin.split(",").map((o) => o.trim().replace(/\/$/, "")),
 ];
 
-const corsOptions = cors.CorsOptions = {
-  origin: (requestOrigin, callback) => {
-    if (!requestOrigin || allowedOrigins.includes(requestOrigin)) {
-      return callback(null, true);
-    }
+// matches your project's per-deployment URLs
+const previewPattern =
+  /^https:\/\/crowd-sense-[a-z0-9]+-anshul-vermas-projects-5094b606\.vercel\.app$/;
 
-    return callback(new Error(`CORS blocked origin: ${requestOrigin}`));
-  },
-  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
-};
-
-app.use(cors(corsOptions));
+app.use(
+  cors({
+    origin: (requestOrigin, callback) => {
+      const allowed =
+        !requestOrigin ||
+        allowedOrigins.includes(requestOrigin) ||
+        previewPattern.test(requestOrigin);
+      callback(null, allowed);
+    },
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization"],
+  }),
+);
 app.use(express.json({ limit: "32kb" }));
 
 function tokenFor(user) {
