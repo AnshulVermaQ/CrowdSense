@@ -183,4 +183,4 @@ if (!process.env.VERCEL) {
 }
 
 export { app, io, server };
-export default server;
+export default app;
